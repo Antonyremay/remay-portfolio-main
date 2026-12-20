@@ -19,6 +19,8 @@ type Project = {
   liveUrl: string
   category: string
   dockerUrl?: string
+  githubLabel?: string
+  liveLabel?: string
 }
 
 export function Projects() {
@@ -101,6 +103,8 @@ export function Projects() {
       githubUrl: "https://github.com/Antonyremay/Intelligent-predictive-maintenance",
       liveUrl: "https://intelligent-predictive-maintenance-eta.vercel.app/",
       dockerUrl: "https://hub.docker.com/r/remayy/predictive-maintenance",
+      githubLabel: "GitHub",
+      liveLabel: "Live Application",
       category: "Data Science",
     },
     {
@@ -119,6 +123,7 @@ export function Projects() {
       githubUrl: "https://github.com/Antonyremay/olist-etl-project",
       liveUrl:
         "https://app.powerbi.com/groups/me/reports/c096857c-3910-4e23-901a-2f6556dbb002/d982d4f260193c407630?experience=power-bi",
+      dockerUrl: "https://hub.docker.com/r/remayy/olist-etl",
       category: "Data Engineering",
     },
   ]
@@ -224,13 +229,13 @@ export function Projects() {
                     <Button variant="outline" asChild>
                       <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                         <Github className="mr-2 h-4 w-4" />
-                        {project.dockerUrl ? "GitHub" : "View Code"}
+                        {project.githubLabel || "View Code"}
                       </a>
                     </Button>
                     <Button asChild>
                       <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="mr-2 h-4 w-4" />
-                        {project.dockerUrl ? "Live Application" : "Live Demo"}
+                        {project.liveLabel || "Live Demo"}
                       </a>
                     </Button>
                     {project.dockerUrl && (
