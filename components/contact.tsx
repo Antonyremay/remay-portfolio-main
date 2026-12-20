@@ -20,6 +20,29 @@ export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [statusMessage, setStatusMessage] = useState("")
+  const [emailError, setEmailError] = useState("")
+
+  const isValidEmail = (email: string) => {
+    if (email.length > 254) return false
+
+    const parts = email.split("@")
+    if (parts.length !== 2) return false
+
+    const [localPart, domain] = parts
+    if (!localPart || !domain) return false
+    if (localPart.length > 64 || localPart.startsWith(".") || localPart.endsWith(".")) return false
+    if (localPart.includes("..") || /\s/.test(email)) return false
+
+    const domainLabels = domain.split(".")
+    if (domainLabels.length < 2) return false
+
+    return domainLabels.every(
+      (label) =>
+        label.length > 0 &&
+        label.length <= 63 &&
+        /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label),
+    )
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -30,6 +53,13 @@ export function Contact() {
     const email = formData.email.trim()
     const subject = formData.subject.trim()
     const message = formData.message.trim()
+
+    if (!isValidEmail(email)) {
+      setEmailError("Please enter a valid email address.")
+      return
+    }
+
+    setEmailError("")
 
     if (!name || !email || !subject || !message) {
       setStatus("error")
@@ -83,6 +113,12 @@ export function Contact() {
     if (status !== "idle") {
       setStatus("idle")
       setStatusMessage("")
+    }
+    if (e.target.name === "email") {
+      const email = e.target.value.trim()
+      if (emailError && isValidEmail(email)) {
+        setEmailError("")
+      }
     }
     setFormData((prev) => ({
       ...prev,
@@ -202,11 +238,26 @@ export function Contact() {
                       type="email"
                       value={formData.email}
                       onChange={handleChange}
+                      onInvalid={(e) => {
+                        if (e.currentTarget.value.trim()) {
+                          setEmailError("Please enter a valid email address.")
+                        }
+                      }}
                       placeholder="your.email@example.com"
+                      pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
                       maxLength={120}
                       disabled={isSubmitting}
+                      aria-invalid={emailError ? "true" : undefined}
+                      aria-describedby={emailError ? "email-error" : undefined}
                       required
                     />
+                    <p
+                      id="email-error"
+                      role={emailError ? "alert" : undefined}
+                      className="min-h-5 text-xs text-destructive"
+                    >
+                      {emailError}
+                    </p>
                   </div>
                 </div>
 
