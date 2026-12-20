@@ -26,9 +26,7 @@ export function About() {
         <div className="text-center mb-16">
           <h2 className="text-4xl font-heading font-bold text-foreground mb-4">About Me</h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            I'm Antony Remane, a final-year student with a strong passion for data science and a deep curiosity for
-            uncovering insights through data. I am eager to expand my knowledge and sharpen my skills in data analysis,
-            machine learning, and statistical modeling.
+            I'm Antony Remane, a Computer Science graduate passionate about data science and uncovering meaningful insights from data. I enjoy exploring data, developing machine learning solutions, and applying analytical skills to solve real-world problems while continuously expanding my technical expertise.
           </p>
         </div>
 

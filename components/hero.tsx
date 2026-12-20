@@ -63,9 +63,7 @@ export function Hero() {
         </div>
 
         <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-          A highly motivated and creative final-year Computer Science student with a strong passion for data science and
-          a deep curiosity for uncovering insights through data. Passionate about expanding technical expertise,
-          refining problem-solving abilities, and contributing to innovative projects in a dynamic environment.
+          A motivated Computer Science graduate with a strong interest in technology, data-driven solutions, and analytical problem-solving. Skilled in working with data, developing practical solutions, and applying technical knowledge to real-world challenges. Eager to contribute to innovative projects, continuously enhance technical expertise, and grow professionally in a dynamic environment.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">

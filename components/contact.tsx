@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { Mail, Phone, MapPin, Send } from "lucide-react"
+import { Mail, Phone, MapPin, Send, LoaderCircle, CheckCircle2, AlertCircle } from "lucide-react"
 
 export function Contact() {
   const [formData, setFormData] = useState({
@@ -17,16 +17,73 @@ export function Contact() {
     subject: "",
     message: "",
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
+  const [statusMessage, setStatusMessage] = useState("")
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // Handle form submission here
-    console.log("Form submitted:", formData)
-    // Reset form
-    setFormData({ name: "", email: "", subject: "", message: "" })
+
+    if (isSubmitting) return
+
+    const name = formData.name.trim()
+    const email = formData.email.trim()
+    const subject = formData.subject.trim()
+    const message = formData.message.trim()
+
+    if (!name || !email || !subject || !message) {
+      setStatus("error")
+      setStatusMessage("Please complete all fields before sending.")
+      return
+    }
+
+    setIsSubmitting(true)
+    setStatus("idle")
+    setStatusMessage("")
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "40f12e77-d875-45f3-9a64-24d072989c86",
+          from_name: name,
+          name,
+          email,
+          replyto: email,
+          subject,
+          message,
+          botcheck: "",
+        }),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "The message could not be sent.")
+      }
+
+      setStatus("success")
+      setStatusMessage("Thank you! Your message has been sent successfully.")
+      setFormData({ name: "", email: "", subject: "", message: "" })
+    } catch (error) {
+      setStatus("error")
+      setStatusMessage(
+        error instanceof Error ? error.message : "Something went wrong. Please try again.",
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (status !== "idle") {
+      setStatus("idle")
+      setStatusMessage("")
+    }
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -131,6 +188,9 @@ export function Contact() {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="Your name"
+                      minLength={2}
+                      maxLength={80}
+                      disabled={isSubmitting}
                       required
                     />
                   </div>
@@ -143,6 +203,8 @@ export function Contact() {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="your.email@example.com"
+                      maxLength={120}
+                      disabled={isSubmitting}
                       required
                     />
                   </div>
@@ -156,6 +218,9 @@ export function Contact() {
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="What's this about?"
+                    minLength={2}
+                    maxLength={150}
+                    disabled={isSubmitting}
                     required
                   />
                 </div>
@@ -169,13 +234,41 @@ export function Contact() {
                     onChange={handleChange}
                     placeholder="Tell me more about your data science project or inquiry..."
                     rows={5}
+                    minLength={10}
+                    maxLength={3000}
+                    disabled={isSubmitting}
                     required
                   />
                 </div>
 
-                <Button type="submit" className="w-full">
-                  <Send className="mr-2 h-4 w-4" />
-                  Send Message
+                <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+
+                {status !== "idle" && (
+                  <div
+                    role={status === "error" ? "alert" : "status"}
+                    aria-live="polite"
+                    className={
+                      status === "success"
+                        ? "flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
+                        : "flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                    }
+                  >
+                    {status === "success" ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                    )}
+                    <span>{statusMessage}</span>
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="mr-2 h-4 w-4" />
+                  )}
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </Button>
               </form>
             </CardContent>
