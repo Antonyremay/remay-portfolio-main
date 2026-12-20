@@ -34,12 +34,32 @@ const experience = [
       "Supported business development activities and contributed to customer and market research.",
     ],
   },
+  {
+    title: "Data Science & Analytics Intern",
+    company: "Future Interns",
+    companyUrl: "https://futureinterns.com",
+    period: "",
+    description: [
+      "Performed data cleaning, exploratory data analysis (EDA), and data visualization using Python.",
+      "Received a Certificate of Completion and a Letter of Recommendation.",
+    ],
+  },
+  {
+    title: "Data Science Trainee",
+    company: "JClick Solutions",
+    companyUrl: "",
+    period: "Aug 2025 - Oct 2025",
+    description: [
+      "Gained practical exposure to data analysis, data visualization, and basic machine learning model development.",
+    ],
+  },
 ]
 
 const certifications = [
   "Python, Machine Learning & Deep Learning - Codenex Global Pvt. Ltd. (Jan 2026)",
   "Career Essentials in Software Development - Microsoft & LinkedIn (Jan 2026)",
   "Penetration Testing Professional Certificate - Cybrary and LinkedIn (Nov 2024)",
+  "Oracle Cloud Infrastructure Certified AI Foundations Associate - Oracle (Dec 2026)",
 ]
 
 export default function Resume() {
@@ -122,36 +142,41 @@ export default function Resume() {
               <h3 className="text-2xl font-bold text-foreground">Experience</h3>
             </div>
 
-            <div className="space-y-6">
-              {experience.map((exp, index) => (
-                <Card key={index} className="border-border">
-                  <CardHeader>
-                    <CardTitle className="text-lg text-foreground">{exp.title}</CardTitle>
-                    <div className="flex justify-between items-center text-sm">
-                      <a
-                        href={exp.companyUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-accent font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                      >
-                        {exp.company}
-                      </a>
-                      <span className="text-muted-foreground">{exp.period}</span>
+            <Card className="border-border">
+              <CardContent className="p-6">
+                {experience.map((exp, index) => (
+                  <div key={exp.title}>
+                    {index > 0 && <div className="my-6 border-t border-border" />}
+                    <div>
+                      <CardTitle className="text-lg text-foreground mb-2">{exp.title}</CardTitle>
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 text-sm mb-3">
+                        {exp.companyUrl ? (
+                          <a
+                            href={exp.companyUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-accent font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                          >
+                            {exp.company}
+                          </a>
+                        ) : (
+                          <span className="text-accent font-medium">{exp.company}</span>
+                        )}
+                        {exp.period && <span className="text-muted-foreground">{exp.period}</span>}
+                      </div>
+                      <ul className="space-y-2">
+                        {exp.description.map((item, itemIndex) => (
+                          <li key={itemIndex} className="flex items-start gap-3 text-muted-foreground">
+                            <div className="w-1.5 h-1.5 rounded-full bg-accent mt-2 flex-shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-2">
-                      {exp.description.map((item, itemIndex) => (
-                        <li key={itemIndex} className="flex items-start gap-3 text-muted-foreground">
-                          <div className="w-1.5 h-1.5 rounded-full bg-accent mt-2 flex-shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>

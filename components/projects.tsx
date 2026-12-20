@@ -4,29 +4,27 @@ import { useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Github, ExternalLink, Target, Lightbulb, Cog, TrendingUp } from "lucide-react"
+import { Github, ExternalLink, Target, Lightbulb, Cog, TrendingUp, Container } from "lucide-react"
+
+type Project = {
+  title: string
+  description: string
+  problem: string
+  solution: string
+  results: string
+  role: string
+  image: string
+  technologies: string[]
+  githubUrl: string
+  liveUrl: string
+  category: string
+  dockerUrl?: string
+}
 
 export function Projects() {
   const [filter, setFilter] = useState("All")
 
-  const projects = [
-    {
-      title: "ChurnIQ - Customer Churn Prediction & Analytics Platform",
-      description:
-        "Customer churn analytics platform using the IBM Telco Customer Churn dataset to support retention prioritization and KPI analysis.",
-      problem:
-        "Customer teams needed a consistent way to identify churn risk and prioritize retention efforts.",
-      solution:
-        "Built a Logistic Regression workflow with preprocessing, stratified train/test splitting, 5-fold cross-validation, churn probability scoring, segmentation, and feature engineering.",
-      results:
-        "Created a repeatable analytics workflow for customer retention prioritization and business KPI analysis.",
-      role: "Data Scientist & Data Analyst",
-      image: "/ChurnIQ%20Neon%20Analytics%20Dashboard.png",
-      technologies: ["React", "TypeScript", "Logistic Regression", "SQL", "Power BI", "Data Analytics"],
-      githubUrl: "https://github.com/Antonyremay/churnsmart-insight",
-      liveUrl: "https://churnsmart-insight.vercel.app/",
-      category: "Data Science",
-    },
+  const projects: Project[] = [
     {
       title: "Elite Weather - Weather Data Analytics Application",
       description:
@@ -42,6 +40,23 @@ export function Projects() {
       technologies: ["OpenWeather API", "REST APIs", "JSON", "Web APIs", "Deployment Tools", "Lovable AI"],
       githubUrl: "https://github.com/Antonyremay/Elite-Weather",
       liveUrl: "https://eliteweather.lovable.app/home",
+      category: "Data Science",
+    },
+    {
+      title: "ChurnIQ - Customer Churn Prediction & Analytics Platform",
+      description:
+        "Customer churn analytics platform using the IBM Telco Customer Churn dataset to support retention prioritization and KPI analysis.",
+      problem:
+        "Customer teams needed a consistent way to identify churn risk and prioritize retention efforts.",
+      solution:
+        "Built a Logistic Regression workflow with preprocessing, stratified train/test splitting, 5-fold cross-validation, churn probability scoring, segmentation, and feature engineering.",
+      results:
+        "Created a repeatable analytics workflow for customer retention prioritization and business KPI analysis.",
+      role: "Data Scientist & Data Analyst",
+      image: "/ChurnIQ%20Neon%20Analytics%20Dashboard.png",
+      technologies: ["React", "TypeScript", "Logistic Regression", "SQL", "Power BI", "Data Analytics"],
+      githubUrl: "https://github.com/Antonyremay/churnsmart-insight",
+      liveUrl: "https://churnsmart-insight.vercel.app/",
       category: "Data Science",
     },
     {
@@ -61,6 +76,32 @@ export function Projects() {
       liveUrl:
         "https://app.powerbi.com/groups/me/reports/8b937f24-11c6-448a-b1af-04ddaf027277/d1a562e65c0bf2b37de8?experience=power-bi",
       category: "Data Engineering",
+    },
+    {
+      title: "Intelligent Predictive Maintenance System",
+      description:
+        "An end-to-end machine learning application that predicts turbofan engine failure risk and estimates Remaining Useful Life using the NASA C-MAPSS FD001 dataset.",
+      problem:
+        "Predict engine failure risk using historical sensor measurements and estimate the remaining operating cycles before failure.",
+      solution:
+        "Built a predictive maintenance workflow using sensor feature engineering, classification and regression models, and a Dockerized Streamlit application.",
+      results:
+        "Achieved a validation F1-score of 0.89, ROC-AUC of 0.9921, and regression MAE of 24.01 cycles.",
+      role: "Data Scientist & Machine Learning Engineer",
+      image: "/Intelligent%20Predictive%20Maintenance%20Dashboard.png",
+      technologies: [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "Random Forest",
+        "Streamlit",
+        "Docker",
+      ],
+      githubUrl: "https://github.com/Antonyremay/Intelligent-predictive-maintenance",
+      liveUrl: "https://intelligent-predictive-maintenance-eta.vercel.app/",
+      dockerUrl: "https://hub.docker.com/r/remayy/predictive-maintenance",
+      category: "Data Science",
     },
     {
       title: "Olist ETL – End-to-End E-commerce Data Pipeline",
@@ -179,19 +220,27 @@ export function Projects() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
                     <Button variant="outline" asChild>
                       <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                         <Github className="mr-2 h-4 w-4" />
-                        View Code
+                        {project.dockerUrl ? "GitHub" : "View Code"}
                       </a>
                     </Button>
                     <Button asChild>
                       <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="mr-2 h-4 w-4" />
-                        Live Demo
+                        {project.dockerUrl ? "Live Application" : "Live Demo"}
                       </a>
                     </Button>
+                    {project.dockerUrl && (
+                      <Button variant="outline" asChild>
+                        <a href={project.dockerUrl} target="_blank" rel="noopener noreferrer">
+                          <Container className="mr-2 h-4 w-4" />
+                          Docker Hub
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

@@ -2,12 +2,11 @@
 
 import { useEffect, useState, useRef } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { BookOpen, Clock, Award, Users } from "lucide-react"
+import { BookOpen, Award, Users } from "lucide-react"
 
 const stats = [
-  { icon: BookOpen, label: "Projects Completed", value: 3, suffix: "" },
-  { icon: Clock, label: "Hours of Training", value: 300, suffix: "+" },
-  { icon: Award, label: "Certifications", value: 3, suffix: "" },
+  { icon: BookOpen, label: "Projects Completed", value: 5, suffix: "" },
+  { icon: Award, label: "Certifications", value: 4, suffix: "" },
   { icon: Users, label: "Community Involvement", value: 3, suffix: "+" },
 ]
 
@@ -67,7 +66,7 @@ export default function Stats() {
   return (
     <section ref={sectionRef} className="py-20 bg-background">
       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {stats.map((stat, index) => (
             <Card
               key={index}
