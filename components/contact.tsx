@@ -68,42 +68,68 @@ export function Contact() {
       return
     }
 
+    if (
+      name.length < 2 ||
+      name.length > 80 ||
+      subject.length < 2 ||
+      subject.length > 150 ||
+      message.length < 10 ||
+      message.length > 3000
+    ) {
+      setStatus("error")
+      setStatusMessage("Please check the length of your entries.")
+      return
+    }
+
+    const formPayload = new FormData(e.currentTarget)
+    if (formPayload.get("botcheck")) {
+      setStatus("error")
+      setStatusMessage("Unable to submit your message. Please try again.")
+      return
+    }
+
     setIsSubmitting(true)
     submissionInProgress.current = true
     setStatus("idle")
     setStatusMessage("")
-    const formPayload = new FormData(e.currentTarget)
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          website: formPayload.get("website"),
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
           name,
+          from_name: name,
           email,
+          replyto: email,
           subject,
           message,
+          botcheck: "",
         }),
       })
 
-      const result: { success?: boolean; message?: string } = await response.json()
+      const result: unknown = await response.json()
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "The message could not be sent. Please try again.")
+      if (
+        !response.ok ||
+        typeof result !== "object" ||
+        result === null ||
+        !("success" in result) ||
+        result.success !== true
+      ) {
+        throw new Error("Submission failed.")
       }
 
       setStatus("success")
       setStatusMessage("Thank you! Your message has been sent successfully.")
       setFormData({ name: "", email: "", subject: "", message: "" })
-    } catch (error) {
+    } catch {
       setStatus("error")
-      setStatusMessage(
-        error instanceof Error ? error.message : "Something went wrong. Please try again.",
-      )
+      setStatusMessage("The message could not be sent. Please try again later.")
     } finally {
       submissionInProgress.current = false
       setIsSubmitting(false)
@@ -295,7 +321,7 @@ export function Contact() {
 
                 <input
                   type="text"
-                  name="website"
+                  name="botcheck"
                   className="hidden"
                   tabIndex={-1}
                   autoComplete="off"
