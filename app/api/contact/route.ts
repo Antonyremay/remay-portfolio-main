@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server"
 
 const isValidEmail = (email: string) => {
@@ -8,7 +9,15 @@ const isValidEmail = (email: string) => {
 
   const [localPart, domain] = parts
   if (!localPart || !domain) return false
-  if (localPart.length > 64 || localPart.startsWith(".") || localPart.endsWith(".")) return false
+
+  if (
+    localPart.length > 64 ||
+    localPart.startsWith(".") ||
+    localPart.endsWith(".")
+  ) {
+    return false
+  }
+
   if (localPart.includes("..") || /\s/.test(email)) return false
 
   const domainLabels = domain.split(".")
@@ -28,11 +37,17 @@ export async function POST(request: Request) {
   try {
     payload = await request.json()
   } catch {
-    return NextResponse.json({ success: false, message: "Invalid request body." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Invalid request body." },
+      { status: 400 },
+    )
   }
 
   if (typeof payload !== "object" || payload === null) {
-    return NextResponse.json({ success: false, message: "Invalid request body." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Invalid request body." },
+      { status: 400 },
+    )
   }
 
   const fields = payload as Record<string, unknown>
@@ -45,7 +60,10 @@ export async function POST(request: Request) {
     typeof message !== "string" ||
     (website !== undefined && typeof website !== "string")
   ) {
-    return NextResponse.json({ success: false, message: "Please complete all fields." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Please complete all fields." },
+      { status: 400 },
+    )
   }
 
   const trimmedName = name.trim()
@@ -55,11 +73,17 @@ export async function POST(request: Request) {
   const trimmedWebsite = typeof website === "string" ? website.trim() : ""
 
   if (trimmedWebsite) {
-    return NextResponse.json({ success: false, message: "Invalid submission." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Invalid submission." },
+      { status: 400 },
+    )
   }
 
   if (!trimmedName || !trimmedEmail || !trimmedSubject || !trimmedMessage) {
-    return NextResponse.json({ success: false, message: "Please complete all fields." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Please complete all fields." },
+      { status: 400 },
+    )
   }
 
   if (
@@ -70,23 +94,37 @@ export async function POST(request: Request) {
     trimmedMessage.length < 10 ||
     trimmedMessage.length > 3000
   ) {
-    return NextResponse.json({ success: false, message: "Please check the length of your entries." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Please check the length of your entries." },
+      { status: 400 },
+    )
   }
 
   if (trimmedEmail.length > 120 || !isValidEmail(trimmedEmail)) {
-    return NextResponse.json({ success: false, message: "Please enter a valid email address." }, { status: 400 })
+    return NextResponse.json(
+      { success: false, message: "Please enter a valid email address." },
+      { status: 400 },
+    )
   }
 
   const accessKey = process.env.WEB3FORMS_ACCESS_KEY
+
   if (!accessKey) {
-    console.error("Contact form is unavailable: WEB3FORMS_ACCESS_KEY is not configured.")
+    console.error(
+      "Contact form is unavailable: WEB3FORMS_ACCESS_KEY is not configured.",
+    )
+
     return NextResponse.json(
-      { success: false, message: "The message could not be sent. Please try again later." },
+      {
+        success: false,
+        message: "The message could not be sent. Please try again later.",
+      },
       { status: 500 },
     )
   }
 
   let providerResponse: Response
+
   try {
     providerResponse = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
@@ -107,19 +145,36 @@ export async function POST(request: Request) {
     })
   } catch (error) {
     console.error("Contact form provider request failed.", error)
+
     return NextResponse.json(
-      { success: false, message: "The message could not be sent. Please try again later." },
+      {
+        success: false,
+        message: "The message could not be sent. Please try again later.",
+      },
       { status: 502 },
     )
   }
 
   let providerResult: unknown
+
+  const providerContentType =
+    providerResponse.headers.get("content-type") ?? "unknown"
+
   try {
-    providerResult = await providerResponse.json()
+    const responseText = await providerResponse.text()
+    providerResult = JSON.parse(responseText)
   } catch (error) {
-    console.error("Contact form provider returned an invalid response.", error)
+    console.error("Contact form provider returned a non-JSON response.", {
+      status: providerResponse.status,
+      contentType: providerContentType,
+      error: error instanceof Error ? error.message : "Unknown error",
+    })
+
     return NextResponse.json(
-      { success: false, message: "The message could not be sent. Please try again later." },
+      {
+        success: false,
+        message: "The message could not be sent. Please try again later.",
+      },
       { status: 502 },
     )
   }
@@ -131,9 +186,16 @@ export async function POST(request: Request) {
     !("success" in providerResult) ||
     providerResult.success !== true
   ) {
-    console.error("Contact form provider rejected the submission.")
+    console.error("Contact form provider rejected the submission.", {
+      status: providerResponse.status,
+      contentType: providerContentType,
+    })
+
     return NextResponse.json(
-      { success: false, message: "The message could not be sent. Please try again later." },
+      {
+        success: false,
+        message: "The message could not be sent. Please try again later.",
+      },
       { status: 502 },
     )
   }
