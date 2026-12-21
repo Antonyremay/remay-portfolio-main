@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,9 +21,10 @@ export function Contact() {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [statusMessage, setStatusMessage] = useState("")
   const [emailError, setEmailError] = useState("")
+  const submissionInProgress = useRef(false)
 
   const isValidEmail = (email: string) => {
-    if (email.length > 254) return false
+    if (email.length > 120) return false
 
     const parts = email.split("@")
     if (parts.length !== 2) return false
@@ -47,7 +48,7 @@ export function Contact() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    if (isSubmitting) return
+    if (isSubmitting || submissionInProgress.current) return
 
     const name = formData.name.trim()
     const email = formData.email.trim()
@@ -68,32 +69,31 @@ export function Contact() {
     }
 
     setIsSubmitting(true)
+    submissionInProgress.current = true
     setStatus("idle")
     setStatusMessage("")
+    const formPayload = new FormData(e.currentTarget)
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
-          from_name: name,
+          website: formPayload.get("website"),
           name,
           email,
-          replyto: email,
           subject,
           message,
-          botcheck: "",
         }),
       })
 
-      const result = await response.json()
+      const result: { success?: boolean; message?: string } = await response.json()
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "The message could not be sent.")
+        throw new Error(result.message || "The message could not be sent. Please try again.")
       }
 
       setStatus("success")
@@ -105,6 +105,7 @@ export function Contact() {
         error instanceof Error ? error.message : "Something went wrong. Please try again.",
       )
     } finally {
+      submissionInProgress.current = false
       setIsSubmitting(false)
     }
   }
@@ -292,7 +293,14 @@ export function Contact() {
                   />
                 </div>
 
-                <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+                <input
+                  type="text"
+                  name="website"
+                  className="hidden"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                />
 
                 {status !== "idle" && (
                   <div
